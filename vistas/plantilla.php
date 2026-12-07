@@ -99,45 +99,54 @@ if (isset($_SESSION["login"]) && ($_SESSION["login"] == "activo")) {
 <script src="vistas/plugins/datatables-buttons/js/buttons.print.min.js"></script>
 <script src="vistas/plugins/datatables-buttons/js/buttons.colVis.min.js"></script>
 
+<!-- Chart.js (antes de graficos.js) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <!-- Archivos propios-->
 <?php
-if (isset($_GET["enlace"])) {
-  switch ($_GET["enlace"]) {
-    case 'usuarios':
-      if (file_exists("vistas/dist/js/usuarios.js")) {
-        echo '<script src="vistas/dist/js/usuarios.js"></script>';
-      }
-      break;
+$enlace = $_GET["enlace"] ?? "inicio";
 
-    case 'ingresos':
-      if (file_exists("vistas/dist/js/ingresos.js")) {
-        echo '<script src="vistas/dist/js/ingresos.js"></script>';
-      }
-      break;
+switch ($enlace) {
+  case 'inicio':
+    if (file_exists("vistas/dist/js/graficos.js")) {
+      echo '<script src="vistas/dist/js/graficos.js"></script>';
+    }
+    if (file_exists("vistas/dist/js/plantilla.js")) {
+      echo '<script src="vistas/dist/js/plantilla.js"></script>';
+    }
+    break;
 
-    case 'gastos':
-      if (file_exists("vistas/dist/js/gastos.js")) {
-        echo '<script src="vistas/dist/js/gastos.js"></script>';
-      }
-      break;
+  case 'usuarios':
+    if (file_exists("vistas/dist/js/usuarios.js")) {
+      echo '<script src="vistas/dist/js/usuarios.js"></script>';
+    }
+    break;
 
-    case 'balance':
-      // if (file_exists("vistas/dist/js/balance.js")) {
-      //   echo '<script src="vistas/dist/js/balance.js"></script>';
-      // }
-      include "vistas/componentes/balances.php";
-      break;
+  case 'ingresos':
+    if (file_exists("vistas/dist/js/ingresos.js")) {
+      echo '<script src="vistas/dist/js/ingresos.js"></script>';
+    }
+    break;
 
-    default:
-      if (file_exists("vistas/dist/js/plantilla.js")) {
-        echo '<script src="vistas/dist/js/plantilla.js"></script>';
-      }
-      break;
-  }
-} else {
-  if (file_exists("vistas/dist/js/plantilla.js")) {
-    echo '<script src="vistas/dist/js/plantilla.js"></script>';
-  }
+  case 'gastos':
+    if (file_exists("vistas/dist/js/gastos.js")) {
+      echo '<script src="vistas/dist/js/gastos.js"></script>';
+    }
+    break;
+
+  case 'balances':
+    if (file_exists("vistas/dist/js/balances.js")) {
+      echo '<script src="vistas/dist/js/balances.js"></script>';
+    }
+    break;
+
+  default:
+    if (file_exists("vistas/dist/js/graficos.js")) {
+      echo '<script src="vistas/dist/js/graficos.js"></script>';
+    }
+    if (file_exists("vistas/dist/js/plantilla.js")) {
+      echo '<script src="vistas/dist/js/plantilla.js"></script>';
+    }
+    break;
 }
 ?>
 

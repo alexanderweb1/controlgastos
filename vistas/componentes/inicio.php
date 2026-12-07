@@ -102,6 +102,39 @@
       </div>
     </div>
 
+    <!-- Fila de gráficos -->
+    <div class="row mt-3"
+      id="contenedorGraficosFinanzas"
+      data-ingresos="<?php echo htmlspecialchars((string) $rawIngresos, ENT_QUOTES, 'UTF-8'); ?>"
+      data-gastos="<?php echo htmlspecialchars((string) $rawGastos, ENT_QUOTES, 'UTF-8'); ?>"
+      data-balance="<?php echo htmlspecialchars((string) max(0, $rawBalance), ENT_QUOTES, 'UTF-8'); ?>">
+
+      <!-- Gráfico de barras: Ingresos vs Gastos -->
+      <div class="col-lg-7 col-12">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-chart-bar mr-1"></i> Ingresos vs. Gastos</h3>
+          </div>
+          <div class="card-body">
+            <canvas id="graficoBarrasFinanzas" style="min-height: 260px; height: 260px; max-height: 300px; width: 100%;"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gráfico de dona: Distribución financiera -->
+      <div class="col-lg-5 col-12">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-chart-pie mr-1"></i> Resumen Proporcional</h3>
+          </div>
+          <div class="card-body">
+            <canvas id="graficoDonaFinanzas" style="min-height: 260px; height: 260px; max-height: 300px; width: 100%;"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
   </section>
   <!-- /.content -->
 </div>
