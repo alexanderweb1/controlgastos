@@ -48,6 +48,8 @@ if (isset($_SESSION["login"]) && ($_SESSION["login"] == "activo")) {
       $_GET["enlace"] == "gastos" ||
       $_GET["enlace"] == "balances" ||
       $_GET["enlace"] == "usuarios" ||
+      $_GET["enlace"] == "prestamos" ||
+
       $_GET["enlace"] == "salir"
     ) {
       include "vistas/componentes/" . $_GET["enlace"] . ".php";
@@ -133,9 +135,17 @@ switch ($enlace) {
     }
     break;
 
+
+
   case 'balances':
     if (file_exists("vistas/dist/js/balances.js")) {
       echo '<script src="vistas/dist/js/balances.js"></script>';
+    }
+    break;
+
+  case 'prestamos':
+    if (file_exists("vistas/dist/js/prestamos.js")) {
+      echo '<script src="vistas/dist/js/prestamos.js"></script>';
     }
     break;
 

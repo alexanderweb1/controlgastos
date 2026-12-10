@@ -58,6 +58,15 @@
            </a>
          </li>
 
+         <li class="nav-item">
+           <a href="prestamos" class="nav-link">
+             <i class="fas fa-republican"></i>
+             <p>
+               Prestamos
+             </p>
+           </a>
+         </li>
+
 
        </ul>
      </nav>

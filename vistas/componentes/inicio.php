@@ -31,11 +31,18 @@
     $sumaGastos = controladorGasto::ctrlSumarGastos();
     $rawGastos = (float) ($sumaGastos["totalGastos"] ?? 0);
 
-    $rawBalance = $rawIngresos - $rawGastos;
+
+    $sumaPendiente  = controladorPrestamo::ctrlSumarPendientes();
+    $totalPendiente = number_format((float) ($sumaPendiente["totalPendiente"] ?? 0), 2);
+
+    $rawBalance = $rawIngresos - $rawGastos - $totalPendiente;
 
     $totalIngresos = number_format($rawIngresos, 2);
     $totalGastos   = number_format($rawGastos, 2);
     $totalBalance  = number_format($rawBalance, 2);
+    $totalPrestamo  = number_format($totalPendiente, 2);
+
+
     ?>
 
     <div class="card">
@@ -43,10 +50,10 @@
         <div class="row">
 
           <!-- Tarjeta 1: Usuarios -->
-          <div class="col-lg-3 col-6">
+          <!-- <div class="col-lg-3 col-6">
             <div class="small-box bg-info">
               <div class="inner">
-                <h3><?php echo $numeroUsuarios; ?></h3>
+                <h3>aqui colocar php para usuaarios</h3>
                 <p>Usuarios</p>
               </div>
               <div class="icon">
@@ -54,7 +61,7 @@
               </div>
               <a href="usuarios" class="small-box-footer">Más información <i class="fas fa-arrow-circle-right"></i></a>
             </div>
-          </div>
+          </div> -->
 
           <!-- Tarjeta 2: Total Ingresos -->
           <div class="col-lg-3 col-6">
@@ -97,6 +104,20 @@
               <a href="balances" class="small-box-footer">Más información <i class="fas fa-arrow-circle-right"></i></a>
             </div>
           </div>
+
+          <div class="col-lg-3 col-6">
+            <div class="small-box bg-secondary">
+              <div class="inner">
+                <h3>$<?php echo $totalPendiente; ?></h3>
+                <p>Prestamos</p>
+              </div>
+              <div class="icon">
+                <i class="fas fa-wallet"></i>
+              </div>
+              <a href="prestamos" class="small-box-footer">Más información <i class="fas fa-arrow-circle-right"></i></a>
+            </div>
+          </div>
+
 
         </div>
       </div>
