@@ -5,7 +5,7 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1>Anotación de Préstamos</h1>
+                    <h1>Administrar de Préstamos</h1>
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
@@ -40,17 +40,17 @@
             </div>
         </div>
 
+        <!-- Default box -->
         <div class="card">
             <div class="card-header">
-                <button type="button" class="btn btn-primary btn-lg" data-toggle="modal" data-target="#modalNuevoPrestamo">
-                    <i class="fas fa-plus-square"></i> Anotar Préstamo
+                <button type="button" class="btn btn-primary btn-lg" data-toggle="modal" data-target="#myModal">
+                    <i class="fas fa-plus-square"></i> Nuevo Préstamo
                 </button>
             </div>
-
             <div class="card-body">
 
                 <!-- Modal Nuevo Préstamo -->
-                <div class="modal fade" id="modalNuevoPrestamo" role="dialog">
+                <div class="modal fade" id="myModal" role="dialog">
                     <div class="modal-dialog modal-lg">
                         <div class="modal-content">
                             <form method="post">
@@ -116,7 +116,7 @@
                 </div>
 
                 <!-- Modal Editar Préstamo -->
-                <div class="modal fade" id="modalEditarPrestamo" role="dialog">
+                <div class="modal fade" id="myModalEditar" role="dialog">
                     <div class="modal-dialog modal-lg">
                         <div class="modal-content">
                             <form method="post">
@@ -202,6 +202,7 @@
                         $listaPrestamos = controladorPrestamo::ctrlCargarPrestamos();
                         foreach ($listaPrestamos as $value) {
                             $yaPasoIngreso = ((int) ($value["pasado_a_ingreso"] ?? 0)) === 1;
+                            $esFisico      = (($value["medio_pago"] ?? "") === "Fisico");
                         ?>
                             <tr>
                                 <td><?php echo $value["id_prestamo"]; ?></td>
@@ -222,41 +223,47 @@
                                     <button type="button"
                                         class="btn btn-warning btn-sm editarPrestamoTabla"
                                         data-toggle="modal"
-                                        data-target="#modalEditarPrestamo"
-                                        data-id="<?php echo $value["id_prestamo"]; ?>"
-                                        data-persona="<?php echo htmlspecialchars($value["persona"], ENT_QUOTES, 'UTF-8'); ?>"
-                                        data-descripcion="<?php echo htmlspecialchars($value["descripcion"], ENT_QUOTES, 'UTF-8'); ?>"
-                                        data-monto="<?php echo htmlspecialchars((string) $value["monto"], ENT_QUOTES, 'UTF-8'); ?>"
-                                        data-fecha="<?php echo htmlspecialchars($value["fecha_prestamo"], ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-target="#myModalEditar"
+                                        id_prestamo="<?php echo $value["id_prestamo"]; ?>"
                                         title="Editar">
                                         <i class="fas fa-edit"></i>
                                     </button>
 
-                                    <!-- Marcar Pagado -->
                                     <?php if ($value["estado"] == "Pendiente") { ?>
+                                        <!-- Marcar Pagado -->
                                         <form method="post" style="display:inline;">
                                             <input type="hidden" name="idPrestamoPagar" value="<?php echo $value["id_prestamo"]; ?>">
                                             <button type="submit" class="btn btn-success btn-sm">
                                                 <i class="fas fa-check"></i> Pagado
                                             </button>
                                         </form>
+
+                                        <!-- Pagado en físico (no entra a ingresos/cuenta) -->
+                                        <form method="post" style="display:inline;">
+                                            <input type="hidden" name="idPrestamoFisico" value="<?php echo $value["id_prestamo"]; ?>">
+                                            <button type="submit" class="btn btn-dark btn-sm" title="Cobrado en efectivo/físico, no entra a ingresos">
+                                                <i class="fas fa-money-bill-wave"></i> Pagado físico
+                                            </button>
+                                        </form>
                                     <?php } ?>
 
-                                    <!-- Pasar a Ingresos -->
-                                    <?php if (!$yaPasoIngreso) { ?>
+                                    <?php if (!$yaPasoIngreso && !$esFisico) { ?>
+                                        <!-- Pasar a Ingresos -->
                                         <form method="post" style="display:inline;">
                                             <input type="hidden" name="idPrestamoIngreso" value="<?php echo $value["id_prestamo"]; ?>">
                                             <button type="submit" class="btn btn-info btn-sm">
                                                 <i class="fas fa-file-import"></i> Pasar a Ingresos
                                             </button>
                                         </form>
+                                    <?php } elseif ($esFisico) { ?>
+                                        <span class="badge badge-dark">Cobrado en físico</span>
                                     <?php } else { ?>
                                         <button type="button" class="btn btn-secondary btn-sm" disabled>
                                             <i class="fas fa-check-double"></i> En Ingresos
                                         </button>
                                     <?php } ?>
 
-                                    <!-- Eliminar (útil para registros vacíos o por error) -->
+                                    <!-- Eliminar -->
                                     <form method="post" style="display:inline;" onsubmit="return confirm('¿Eliminar esta anotación de préstamo?');">
                                         <input type="hidden" name="idPrestamoEliminar" value="<?php echo $value["id_prestamo"]; ?>">
                                         <button type="submit" class="btn btn-danger btn-sm" title="Eliminar">
@@ -272,6 +279,9 @@
                 <?php
                 $objPagar = new controladorPrestamo();
                 $objPagar->ctrlPagarPrestamo();
+
+                $objFisico = new controladorPrestamo();
+                $objFisico->ctrlPagarFisicoPrestamo();
 
                 $objIngreso = new controladorPrestamo();
                 $objIngreso->ctrlPasarAIngreso();

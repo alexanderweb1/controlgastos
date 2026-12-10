@@ -27,12 +27,16 @@
         $sumaGastos = controladorGasto::ctrlSumarGastos();
         $rawGastos  = (float) ($sumaGastos["totalGastos"] ?? 0);
 
-        $rawBalance = $rawIngresos - $rawGastos;
+        $sumaPrestamos = controladorPrestamo::ctrlSumarPendientes();
+        $rawPrestamos  = (float) ($sumaPrestamos["totalPendiente"] ?? 0);
 
-        $porcentajeGastado = $rawIngresos > 0 ? min(100, round(($rawGastos / $rawIngresos) * 100, 1)) : 0;
+        $rawBalance = $rawIngresos - $rawGastos - $rawPrestamos;
 
-        $ingresosAll = controladorIngreso::ctrlCargarDatosIngresos();
-        $gastosAll   = controladorGasto::ctrlCargarDatosGastos();
+        $porcentajeGastado = $rawIngresos > 0 ? min(100, round((($rawGastos + $rawPrestamos) / $rawIngresos) * 100, 1)) : 0;
+
+        $ingresosAll  = controladorIngreso::ctrlCargarDatosIngresos();
+        $gastosAll    = controladorGasto::ctrlCargarDatosGastos();
+        $prestamosAll = controladorPrestamo::ctrlCargarPrestamos();
 
         $movimientos = array();
 
@@ -58,6 +62,19 @@
             );
         }
 
+        foreach ($prestamosAll as $pre) {
+            if (($pre["estado"] ?? "") === "Pendiente") {
+                $movimientos[] = array(
+                    "fecha"       => $pre["fecha_prestamo"],
+                    "tipo"        => "Préstamo Pendiente",
+                    "descripcion" => $pre["descripcion"],
+                    "categoria"   => "Préstamo",
+                    "responsable" => $pre["persona"] ?? "-",
+                    "monto"       => (float) $pre["monto"]
+                );
+            }
+        }
+
         usort($movimientos, function ($a, $b) {
             return strcmp($b["fecha"], $a["fecha"]);
         });
@@ -65,7 +82,7 @@
 
         <!-- Tarjetas de resumen -->
         <div class="row">
-            <div class="col-lg-4 col-12">
+            <div class="col-lg-3 col-md-6 col-12">
                 <div class="small-box bg-success">
                     <div class="inner">
                         <h3>$<?php echo number_format($rawIngresos, 2); ?></h3>
@@ -78,7 +95,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-4 col-12">
+            <div class="col-lg-3 col-md-6 col-12">
                 <div class="small-box bg-danger">
                     <div class="inner">
                         <h3>$<?php echo number_format($rawGastos, 2); ?></h3>
@@ -91,7 +108,20 @@
                 </div>
             </div>
 
-            <div class="col-lg-4 col-12">
+            <div class="col-lg-3 col-md-6 col-12">
+                <div class="small-box bg-secondary">
+                    <div class="inner">
+                        <h3>$<?php echo number_format($rawPrestamos, 2); ?></h3>
+                        <p>Préstamos Pendientes</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-hand-holding-usd"></i>
+                    </div>
+                    <a href="prestamos" class="small-box-footer">Ver préstamos <i class="fas fa-arrow-circle-right"></i></a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6 col-12">
                 <div class="small-box <?php echo $rawBalance >= 0 ? 'bg-info' : 'bg-warning'; ?>">
                     <div class="inner">
                         <h3>$<?php echo number_format($rawBalance, 2); ?></h3>
@@ -105,14 +135,14 @@
             </div>
         </div>
 
-        <!-- Barra de proporción de gastos vs ingresos -->
+        <!-- Barra de proporción de salidas (gastos + préstamos pendientes) vs ingresos -->
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title">Porcentaje de Ingresos Gastados</h3>
+                <h3 class="card-title">Porcentaje de Ingresos Comprometidos (Gastos + Préstamos Pendientes)</h3>
             </div>
             <div class="card-body">
                 <p class="mb-2">
-                    Se ha gastado el <strong><?php echo $porcentajeGastado; ?>%</strong> del total de ingresos.
+                    Se ha comprometido el <strong><?php echo $porcentajeGastado; ?>%</strong> del total de ingresos.
                 </p>
                 <div class="progress">
                     <div class="progress-bar <?php echo $porcentajeGastado > 80 ? 'bg-danger' : 'bg-info'; ?>"
@@ -130,7 +160,7 @@
         <!-- Tabla unificada de movimientos -->
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title">Detalle de Movimientos (Ingresos y Gastos)</h3>
+                <h3 class="card-title">Detalle de Movimientos</h3>
             </div>
             <div class="card-body">
                 <table id="tableBalances" class="table table-bordered table-striped">
@@ -151,8 +181,10 @@
                                 <td>
                                     <?php if ($mov["tipo"] == "Ingreso") { ?>
                                         <span class="badge badge-success">Ingreso</span>
-                                    <?php } else { ?>
+                                    <?php } elseif ($mov["tipo"] == "Gasto") { ?>
                                         <span class="badge badge-danger">Gasto</span>
+                                    <?php } else { ?>
+                                        <span class="badge badge-warning">Préstamo Pendiente</span>
                                     <?php } ?>
                                 </td>
                                 <td><?php echo htmlspecialchars($mov["descripcion"], ENT_QUOTES, 'UTF-8'); ?></td>

@@ -108,6 +108,7 @@ class modeloPrestamo
         $stmtUpd = $db->prepare(
             "UPDATE prestamos
              SET estado = 'Pagado',
+                 medio_pago = 'Cuenta',
                  fecha_pago = COALESCE(fecha_pago, :fecha_pago),
                  pasado_a_ingreso = 1
              WHERE id_prestamo = :id_prestamo"
@@ -117,6 +118,23 @@ class modeloPrestamo
 
         return $stmtUpd->execute() ? "OK" : "Error";
     }
+
+    public static function marcarPagadoFisico($idPrestamo)
+    {
+        $fechaHoy = date("Y-m-d");
+        $stmt = conexion::conectar()->prepare(
+            "UPDATE prestamos
+             SET estado = 'Pagado',
+                 medio_pago = 'Fisico',
+                 fecha_pago = COALESCE(fecha_pago, :fecha_pago)
+             WHERE id_prestamo = :id_prestamo"
+        );
+        $stmt->bindParam(":fecha_pago", $fechaHoy, PDO::PARAM_STR);
+        $stmt->bindParam(":id_prestamo", $idPrestamo, PDO::PARAM_INT);
+
+        return $stmt->execute() ? "OK" : "Error";
+    }
+
 
     public static function sumarPendientes()
     {

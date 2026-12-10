@@ -100,6 +100,23 @@ class controladorPrestamo
         }
     }
 
+    public function ctrlPagarFisicoPrestamo()
+    {
+        if (isset($_POST["idPrestamoFisico"])) {
+            $id = (int) $_POST["idPrestamoFisico"];
+            $res = modeloPrestamo::marcarPagadoFisico($id);
+
+            if ($res == "OK") {
+                $this->alertaRedirigir(
+                    "success",
+                    "¡Marcado como Pagado en físico!",
+                    "Queda en el historial sin afectar Ingresos ni la cuenta."
+                );
+            }
+        }
+    }
+
+
     public function ctrlPasarAIngreso()
     {
         if (isset($_POST["idPrestamoIngreso"])) {
