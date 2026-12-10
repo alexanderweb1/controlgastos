@@ -7,10 +7,22 @@ class controladorPrestamo
         return modeloPrestamo::traerPrestamos($item, $valor);
     }
 
+    //sumar para las targetas
     public static function ctrlSumarPendientes()
     {
         return modeloPrestamo::sumarPendientes();
     }
+
+    public static function ctrlSumarPendientesCuenta()
+    {
+        return modeloPrestamo::sumarPendientesCuenta();
+    }
+
+    public static function ctrlSumarPendientesFisico()
+    {
+        return modeloPrestamo::sumarPendientesFisico();
+    }
+
 
     private function alertaRedirigir($icono, $titulo, $texto = "")
     {
@@ -36,12 +48,14 @@ class controladorPrestamo
             isset($_POST["nuevaPersonaPrestamo"]) &&
             isset($_POST["nuevaDescripcionPrestamo"]) &&
             isset($_POST["nuevoMontoPrestamo"]) &&
+            isset($_POST["nuevoOrigenPrestamo"]) &&
             isset($_POST["nuevaFechaPrestamo"])
         ) {
             $datos = array(
                 "persona"        => trim($_POST["nuevaPersonaPrestamo"]),
                 "descripcion"    => trim($_POST["nuevaDescripcionPrestamo"]),
                 "monto"          => $_POST["nuevoMontoPrestamo"],
+                "origen"         => $_POST["nuevoOrigenPrestamo"] ?? "Cuenta",
                 "fecha_prestamo" => $_POST["nuevaFechaPrestamo"]
             );
 
@@ -66,6 +80,7 @@ class controladorPrestamo
                 "persona"        => trim($_POST["editarPersonaPrestamo"]),
                 "descripcion"    => trim($_POST["editarDescripcionPrestamo"]),
                 "monto"          => $_POST["editarMontoPrestamo"],
+                "origen"         => $_POST["editarOrigenPrestamo"] ?? "Cuenta",
                 "fecha_prestamo" => $_POST["editarFechaPrestamo"]
             );
 

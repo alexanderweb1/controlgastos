@@ -21,12 +21,13 @@ class modeloPrestamo
     public static function guardarPrestamo($datos)
     {
         $stmt = conexion::conectar()->prepare(
-            "INSERT INTO prestamos (persona, descripcion, monto, fecha_prestamo, fecha_pago, estado, pasado_a_ingreso)
-             VALUES (:persona, :descripcion, :monto, :fecha_prestamo, NULL, 'Pendiente', 0)"
+            "INSERT INTO prestamos (persona, descripcion, monto, origen, fecha_prestamo, fecha_pago, estado, medio_pago, pasado_a_ingreso)
+             VALUES (:persona, :descripcion, :monto, :origen, :fecha_prestamo, NULL, 'Pendiente', NULL, 0)"
         );
         $stmt->bindParam(":persona", $datos["persona"], PDO::PARAM_STR);
         $stmt->bindParam(":descripcion", $datos["descripcion"], PDO::PARAM_STR);
         $stmt->bindParam(":monto", $datos["monto"], PDO::PARAM_STR);
+        $stmt->bindParam(":origen", $datos["origen"], PDO::PARAM_STR);
         $stmt->bindParam(":fecha_prestamo", $datos["fecha_prestamo"], PDO::PARAM_STR);
 
         return $stmt->execute() ? "OK" : "Error";
@@ -39,12 +40,14 @@ class modeloPrestamo
              SET persona = :persona,
                  descripcion = :descripcion,
                  monto = :monto,
+                 origen = :origen,
                  fecha_prestamo = :fecha_prestamo
              WHERE id_prestamo = :id_prestamo"
         );
         $stmt->bindParam(":persona", $datos["persona"], PDO::PARAM_STR);
         $stmt->bindParam(":descripcion", $datos["descripcion"], PDO::PARAM_STR);
         $stmt->bindParam(":monto", $datos["monto"], PDO::PARAM_STR);
+        $stmt->bindParam(":origen", $datos["origen"], PDO::PARAM_STR);
         $stmt->bindParam(":fecha_prestamo", $datos["fecha_prestamo"], PDO::PARAM_STR);
         $stmt->bindParam(":id_prestamo", $datos["id_prestamo"], PDO::PARAM_INT);
 
@@ -135,11 +138,36 @@ class modeloPrestamo
         return $stmt->execute() ? "OK" : "Error";
     }
 
+    // Pendientes que afectan el balance (origen = 'Cuenta')
+    public static function sumarPendientesCuenta()
+    {
+        $stmt = conexion::conectar()->prepare(
+            "SELECT COALESCE(SUM(monto), 0) AS totalPendienteCuenta
+             FROM prestamos
+             WHERE estado = 'Pendiente' AND origen = 'Cuenta'"
+        );
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    // Pendientes en efectivo/físico (origen = 'Fisico')
+    public static function sumarPendientesFisico()
+    {
+        $stmt = conexion::conectar()->prepare(
+            "SELECT COALESCE(SUM(monto), 0) AS totalPendienteFisico
+             FROM prestamos
+             WHERE estado = 'Pendiente' AND origen = 'Fisico'"
+        );
+        $stmt->execute();
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
 
     public static function sumarPendientes()
     {
         $stmt = conexion::conectar()->prepare(
-            "SELECT COALESCE(SUM(monto), 0) AS totalPendiente FROM prestamos WHERE estado = 'Pendiente'"
+            "SELECT COALESCE(SUM(monto), 0) AS totalPendiente
+             FROM prestamos
+             WHERE estado = 'Pendiente'"
         );
         $stmt->execute();
         return $stmt->fetch(PDO::FETCH_ASSOC);

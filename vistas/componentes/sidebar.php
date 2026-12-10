@@ -23,7 +23,7 @@
                with font-awesome or any other icon font library -->
          <li class="nav-item">
            <a href="ingresos" class="nav-link">
-             <i class="fas fa-users"></i>
+             <i class="fas fa-hand-holding-dollar"></i>
              <p>
                Ingresos
              </p>
@@ -60,7 +60,7 @@
 
          <li class="nav-item">
            <a href="prestamos" class="nav-link">
-             <i class="fas fa-republican"></i>
+             <i class="fas fa-money"></i>
              <p>
                Prestamos
              </p>

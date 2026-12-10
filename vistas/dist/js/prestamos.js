@@ -33,6 +33,8 @@ $(document).on("click", ".editarPrestamoTabla", function () {
             $("#editarPersonaPrestamo").val(respuesta.persona);
             $("#editarDescripcionPrestamo").val(respuesta.descripcion);
             $("#editarMontoPrestamo").val(respuesta.monto);
+            $("#editarOrigenPrestamo").val(respuesta.origen || "Cuenta");
+
 
             var fecha = (respuesta.fecha_prestamo || "").split(" ")[0].split("T")[0];
             $("#editarFechaPrestamo").val(fecha);

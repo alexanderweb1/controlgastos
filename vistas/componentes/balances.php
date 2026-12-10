@@ -30,9 +30,13 @@
         $sumaPrestamos = controladorPrestamo::ctrlSumarPendientes();
         $rawPrestamos  = (float) ($sumaPrestamos["totalPendiente"] ?? 0);
 
+        $sumaPrestamos = controladorPrestamo::ctrlSumarPendientesCuenta();
+        $rawPrestamos  = (float) ($sumaPrestamos["totalPendienteCuenta"] ?? 0);
+
         $rawBalance = $rawIngresos - $rawGastos - $rawPrestamos;
 
         $porcentajeGastado = $rawIngresos > 0 ? min(100, round((($rawGastos + $rawPrestamos) / $rawIngresos) * 100, 1)) : 0;
+
 
         $ingresosAll  = controladorIngreso::ctrlCargarDatosIngresos();
         $gastosAll    = controladorGasto::ctrlCargarDatosGastos();
@@ -63,7 +67,7 @@
         }
 
         foreach ($prestamosAll as $pre) {
-            if (($pre["estado"] ?? "") === "Pendiente") {
+            if (($pre["estado"] ?? "") === "Pendiente" && ($pre["origen"] ?? "Cuenta") === "Cuenta") {
                 $movimientos[] = array(
                     "fecha"       => $pre["fecha_prestamo"],
                     "tipo"        => "Préstamo Pendiente",

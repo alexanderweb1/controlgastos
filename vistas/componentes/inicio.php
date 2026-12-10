@@ -26,44 +26,32 @@
     $numeroUsuarios = $dataUsuarios["numeroUsuarios"] ?? 0;
 
     $sumaIngresos = controladorIngreso::ctrlSumarIngresos();
-    $rawIngresos = (float) ($sumaIngresos["totalIngresos"] ?? 0);
+    $rawIngresos  = (float) ($sumaIngresos["totalIngresos"] ?? 0);
 
     $sumaGastos = controladorGasto::ctrlSumarGastos();
-    $rawGastos = (float) ($sumaGastos["totalGastos"] ?? 0);
+    $rawGastos  = (float) ($sumaGastos["totalGastos"] ?? 0);
 
+    // Solo los préstamos pendientes de Cuenta se restan del balance
+    $sumaPendienteCuenta = controladorPrestamo::ctrlSumarPendientesCuenta();
+    $rawPendienteCuenta  = (float) ($sumaPendienteCuenta["totalPendienteCuenta"] ?? 0);
 
-    $sumaPendiente  = controladorPrestamo::ctrlSumarPendientes();
-    $totalPendiente = number_format((float) ($sumaPendiente["totalPendiente"] ?? 0), 2);
+    // La tarjeta de Préstamos en Inicio muestra todos los pendientes (Cuenta + Físico)
+    $sumaPendienteTotal = controladorPrestamo::ctrlSumarPendientes();
+    $rawPendienteTotal  = (float) ($sumaPendienteTotal["totalPendiente"] ?? 0);
 
-    $rawBalance = $rawIngresos - $rawGastos - $totalPendiente;
+    $rawBalance = $rawIngresos - $rawGastos - $rawPendienteCuenta;
 
-    $totalIngresos = number_format($rawIngresos, 2);
-    $totalGastos   = number_format($rawGastos, 2);
-    $totalBalance  = number_format($rawBalance, 2);
-    $totalPrestamo  = number_format($totalPendiente, 2);
-
-
+    $totalIngresos  = number_format($rawIngresos, 2);
+    $totalGastos    = number_format($rawGastos, 2);
+    $totalBalance   = number_format($rawBalance, 2);
+    $totalPendiente = number_format($rawPendienteTotal, 2);
     ?>
 
     <div class="card">
       <div class="card-body">
         <div class="row">
 
-          <!-- Tarjeta 1: Usuarios -->
-          <!-- <div class="col-lg-3 col-6">
-            <div class="small-box bg-info">
-              <div class="inner">
-                <h3>aqui colocar php para usuaarios</h3>
-                <p>Usuarios</p>
-              </div>
-              <div class="icon">
-                <i class="fas fa-users"></i>
-              </div>
-              <a href="usuarios" class="small-box-footer">Más información <i class="fas fa-arrow-circle-right"></i></a>
-            </div>
-          </div> -->
-
-          <!-- Tarjeta 2: Total Ingresos -->
+          <!-- Tarjeta 1: Total Ingresos -->
           <div class="col-lg-3 col-6">
             <div class="small-box bg-success">
               <div class="inner">
@@ -77,7 +65,7 @@
             </div>
           </div>
 
-          <!-- Tarjeta 3: Total Gastos -->
+          <!-- Tarjeta 2: Total Gastos -->
           <div class="col-lg-3 col-6">
             <div class="small-box bg-danger">
               <div class="inner">
@@ -90,21 +78,22 @@
               <a href="gastos" class="small-box-footer">Más información <i class="fas fa-arrow-circle-right"></i></a>
             </div>
           </div>
-          <!-- targetade de prestamos -->
+
+          <!-- Tarjeta 3: Préstamos (Total pendiente Cuenta + Físico) -->
           <div class="col-lg-3 col-6">
             <div class="small-box bg-secondary">
               <div class="inner">
                 <h3>$<?php echo $totalPendiente; ?></h3>
-                <p>Prestamos</p>
+                <p>Préstamos Pendientes</p>
               </div>
               <div class="icon">
-                <i class="fas fa-wallet"></i>
+                <i class="fas fa-hand-holding-usd"></i>
               </div>
               <a href="prestamos" class="small-box-footer">Más información <i class="fas fa-arrow-circle-right"></i></a>
             </div>
           </div>
 
-          <!-- Tarjeta 4: Balance -->
+          <!-- Tarjeta 4: Balance (descuenta solo préstamos de Cuenta) -->
           <div class="col-lg-3 col-6">
             <div class="small-box bg-warning">
               <div class="inner">
@@ -117,7 +106,6 @@
               <a href="balances" class="small-box-footer">Más información <i class="fas fa-arrow-circle-right"></i></a>
             </div>
           </div>
-
 
         </div>
       </div>

@@ -5,7 +5,7 @@
         <div class="container-fluid">
             <div class="row mb-2">
                 <div class="col-sm-6">
-                    <h1>Administrar de Préstamos</h1>
+                    <h1>Administrar Préstamos</h1>
                 </div>
                 <div class="col-sm-6">
                     <ol class="breadcrumb float-sm-right">
@@ -21,17 +21,46 @@
     <section class="content">
 
         <?php
-        $sumaPendiente  = controladorPrestamo::ctrlSumarPendientes();
-        $totalPendiente = number_format((float) ($sumaPendiente["totalPendiente"] ?? 0), 2);
+        $sumaCuenta = controladorPrestamo::ctrlSumarPendientesCuenta();
+        $sumaFisico = controladorPrestamo::ctrlSumarPendientesFisico();
+        $sumaTotal  = controladorPrestamo::ctrlSumarPendientes();
+
+        $totalCuenta = number_format((float) ($sumaCuenta["totalPendienteCuenta"] ?? 0), 2);
+        $totalFisico = number_format((float) ($sumaFisico["totalPendienteFisico"] ?? 0), 2);
+        $totalTodos  = number_format((float) ($sumaTotal["totalPendiente"] ?? 0), 2);
         ?>
 
-        <!-- Tarjeta resumen de dinero pendiente -->
+        <!-- Tarjetas resumen: Cuenta, Físico y Total General -->
         <div class="row">
-            <div class="col-lg-4 col-12">
+            <div class="col-lg-4 col-md-6 col-12">
                 <div class="small-box bg-warning">
                     <div class="inner">
-                        <h3>$<?php echo $totalPendiente; ?></h3>
-                        <p>Total Pendiente (Anotado)</p>
+                        <h3>$<?php echo $totalCuenta; ?></h3>
+                        <p>Por Cobrar (Cuenta)</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-university"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6 col-12">
+                <div class="small-box bg-dark">
+                    <div class="inner">
+                        <h3>$<?php echo $totalFisico; ?></h3>
+                        <p>Por Cobrar (Físico)</p>
+                    </div>
+                    <div class="icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-12 col-12">
+                <div class="small-box bg-info">
+                    <div class="inner">
+                        <h3>$<?php echo $totalTodos; ?></h3>
+                        <p>Total Pendiente General</p>
                     </div>
                     <div class="icon">
                         <i class="fas fa-hand-holding-usd"></i>
@@ -86,6 +115,18 @@
                                                 <input type="number" step="0.01" min="0.01" class="form-control" name="nuevoMontoPrestamo" placeholder="Monto (0.00)" required>
                                                 <div class="input-group-append">
                                                     <span class="input-group-text"><i class="fas fa-dollar-sign"></i></span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-lg-6">
+                                            <div class="input-group mb-3">
+                                                <select class="form-control" name="nuevoOrigenPrestamo" required>
+                                                    <option value="Cuenta">Cuenta (descuenta del balance)</option>
+                                                    <option value="Fisico">Físico / Efectivo (no descuenta del balance)</option>
+                                                </select>
+                                                <div class="input-group-append">
+                                                    <span class="input-group-text"><i class="fas fa-wallet"></i></span>
                                                 </div>
                                             </div>
                                         </div>
@@ -160,6 +201,18 @@
 
                                         <div class="col-lg-6">
                                             <div class="input-group mb-3">
+                                                <select class="form-control" id="editarOrigenPrestamo" name="editarOrigenPrestamo" required>
+                                                    <option value="Cuenta">Cuenta (descuenta del balance)</option>
+                                                    <option value="Fisico">Físico / Efectivo (no descuenta del balance)</option>
+                                                </select>
+                                                <div class="input-group-append">
+                                                    <span class="input-group-text"><i class="fas fa-wallet"></i></span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-lg-6">
+                                            <div class="input-group mb-3">
                                                 <input type="date" class="form-control" id="editarFechaPrestamo" name="editarFechaPrestamo" required>
                                                 <div class="input-group-append">
                                                     <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
@@ -191,6 +244,7 @@
                             <th>PERSONA</th>
                             <th>DESCRIPCIÓN</th>
                             <th>MONTO</th>
+                            <th>ORIGEN</th>
                             <th>FECHA PRÉSTAMO</th>
                             <th>FECHA PAGO</th>
                             <th>ESTADO</th>
@@ -203,12 +257,20 @@
                         foreach ($listaPrestamos as $value) {
                             $yaPasoIngreso = ((int) ($value["pasado_a_ingreso"] ?? 0)) === 1;
                             $esFisico      = (($value["medio_pago"] ?? "") === "Fisico");
+                            $origen        = $value["origen"] ?? "Cuenta";
                         ?>
                             <tr>
                                 <td><?php echo $value["id_prestamo"]; ?></td>
                                 <td><?php echo htmlspecialchars($value["persona"], ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td><?php echo htmlspecialchars($value["descripcion"], ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td>$<?php echo number_format((float) $value["monto"], 2); ?></td>
+                                <td>
+                                    <?php if ($origen === "Fisico") { ?>
+                                        <span class="badge badge-dark">Físico</span>
+                                    <?php } else { ?>
+                                        <span class="badge badge-primary">Cuenta</span>
+                                    <?php } ?>
+                                </td>
                                 <td><?php echo htmlspecialchars($value["fecha_prestamo"], ENT_QUOTES, 'UTF-8'); ?></td>
                                 <td><?php echo $value["fecha_pago"] ? htmlspecialchars($value["fecha_pago"], ENT_QUOTES, 'UTF-8') : '-'; ?></td>
                                 <td>
@@ -229,7 +291,23 @@
                                         <i class="fas fa-edit"></i>
                                     </button>
 
+                                    <!-- Eliminar -->
+                                    <form method="post" style="display:inline;" onsubmit="return confirm('¿Eliminar esta anotación de préstamo?');" class="mb-2">
+                                        <input type="hidden" name="idPrestamoEliminar" value="<?php echo $value["id_prestamo"]; ?>">
+                                        <button type="submit" class="btn btn-danger btn-sm mr-1" title="Eliminar">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+
                                     <?php if ($value["estado"] == "Pendiente") { ?>
+
+                                        <!-- Pasar a Ingresos -->
+                                        <form method="post" style="display:inline;">
+                                            <input type="hidden" name="idPrestamoIngreso" value="<?php echo $value["id_prestamo"]; ?>">
+                                            <button type="submit" class="btn btn-info btn-sm">
+                                                <i class="fas fa-file-import"></i> Pasar a Ingresos
+                                            </button>
+                                        </form>
                                         <!-- Marcar Pagado -->
                                         <form method="post" style="display:inline;">
                                             <input type="hidden" name="idPrestamoPagar" value="<?php echo $value["id_prestamo"]; ?>">
@@ -248,13 +326,7 @@
                                     <?php } ?>
 
                                     <?php if (!$yaPasoIngreso && !$esFisico) { ?>
-                                        <!-- Pasar a Ingresos -->
-                                        <form method="post" style="display:inline;">
-                                            <input type="hidden" name="idPrestamoIngreso" value="<?php echo $value["id_prestamo"]; ?>">
-                                            <button type="submit" class="btn btn-info btn-sm">
-                                                <i class="fas fa-file-import"></i> Pasar a Ingresos
-                                            </button>
-                                        </form>
+
                                     <?php } elseif ($esFisico) { ?>
                                         <span class="badge badge-dark">Cobrado en físico</span>
                                     <?php } else { ?>
@@ -263,13 +335,7 @@
                                         </button>
                                     <?php } ?>
 
-                                    <!-- Eliminar -->
-                                    <form method="post" style="display:inline;" onsubmit="return confirm('¿Eliminar esta anotación de préstamo?');">
-                                        <input type="hidden" name="idPrestamoEliminar" value="<?php echo $value["id_prestamo"]; ?>">
-                                        <button type="submit" class="btn btn-danger btn-sm" title="Eliminar">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </form>
+
                                 </td>
                             </tr>
                         <?php } ?>
