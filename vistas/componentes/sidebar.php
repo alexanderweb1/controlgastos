@@ -32,7 +32,7 @@
 
          <li class="nav-item">
            <a href="gastos" class="nav-link">
-             <i class="fas fa-user-graduate"></i>
+             <i class="fas fa-money-bill-wave"></i>
              <p>
                Gastos
              </p>
@@ -42,7 +42,7 @@
 
          <li class="nav-item">
            <a href="balances" class="nav-link">
-             <i class="fas fa-user-secret"></i>
+             <i class="fas fa-chart-line"></i>
              <p>
                Balances
              </p>
@@ -51,7 +51,7 @@
 
          <li class="nav-item">
            <a href="usuarios" class="nav-link">
-             <i class="fas fa-republican"></i>
+             <i class="fas fa-users"></i>
              <p>
                Usuarios
              </p>
@@ -60,7 +60,7 @@
 
          <li class="nav-item">
            <a href="prestamos" class="nav-link">
-             <i class="fas fa-money"></i>
+             <i class="fas fa-file-invoice-dollar"></i>
              <p>
                Prestamos
              </p>

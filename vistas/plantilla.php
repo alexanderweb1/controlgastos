@@ -24,6 +24,9 @@ session_start();
   <link rel="stylesheet" href="vistas/plugins/datatables-responsive/css/responsive.bootstrap4.min.css">
   <link rel="stylesheet" href="vistas/plugins/datatables-buttons/css/buttons.bootstrap4.min.css">
 
+  <!-- iconos awesome -->
+  <script src="https://kit.fontawesome.com/83a26add6c.js" crossorigin="anonymous"></script>
+
 </head>
 
 
